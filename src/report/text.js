@@ -1,6 +1,9 @@
 // The report for a terminal, for a pull request, and for other programs.
 import { HOW } from '../judge.js';
-import { and, clean, headline, hosting, limits, summary, VERDICTS, hurt } from '../words.js';
+import { and, clean as plain, headline, hosting, limits, summary, VERDICTS, hurt } from '../words.js';
+
+// GitHub Actions obeys lines such as ::error:: and ##[command] in the output of a build, so page text may not contain them.
+const clean = (s, max) => plain(s, max).replace(/::/g, ': :').replace(/##\[/g, '# #[');
 
 const PAINT = { blank: '41;97', broken: '101;30', slow: '43;30', scratched: '7', fine: '32' };
 
@@ -18,7 +21,7 @@ export function terminal(report, { color = false, width = 88 } = {}) {
   const paint = (code, s) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
   const room = Math.max(40, Math.min(width, 110) - 13);
   const pad = ' '.repeat(13);
-  const lines = ['', paint('1', wrap(headline(report), room + 11, '')), wrap(summary(report), room + 11, ''), ''];
+  const lines = ['', paint('1', wrap(clean(headline(report)), room + 11, '')), wrap(clean(summary(report)), room + 11, ''), ''];
   const fine = report.services.filter((s) => s.verdict === 'fine');
   for (const s of report.services.filter((x) => x.verdict !== 'fine')) {
     const label = VERDICTS[s.verdict].label.toUpperCase();
@@ -35,7 +38,7 @@ export function terminal(report, { color = false, width = 88 } = {}) {
     lines.push('');
   }
   if (fine.length) lines.push(`${paint(PAINT.fine, ' FINE ')}       ${wrap(clean(fine.map((s) => s.name).join(', '), 600), room, pad)}`, '');
-  for (const note of [hosting(report), ...limits(report)].filter(Boolean)) lines.push(paint('2', wrap(note, room + 11, '')));
+  for (const note of [hosting(report), ...limits(report)].filter(Boolean)) lines.push(paint('2', wrap(clean(note, 600), room + 11, '')));
   return `${lines.join('\n').trimEnd()}\n`;
 }
 
@@ -72,5 +75,5 @@ export function json(report) {
     })),
     untested: report.untested,
   // eslint-disable-next-line no-control-regex
-  }, null, 2).replace(/[\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)}\n`;
+  }, null, 2).replace(/[\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`).replace(/##\[/g, '#\\u0023[')}\n`;
 }

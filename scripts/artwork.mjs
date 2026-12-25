@@ -31,7 +31,7 @@ const shopData = report.services.map((s) => {
 });
 const faq = [
   ['Does it take my site down?', 'No. Your site is opened in a browser on your own machine, and the outage only exists inside that browser. The services never notice, because the requests to them stop at your machine.'],
-  ['Which services can it cut off?', 'Any host your page talks to. More than 150 are known by name, such as Google Fonts, Stripe, Cloudflare, jsDelivr, HubSpot and Intercom. The rest show up under their address.'],
+  ['Which services can it cut off?', 'Any host your page talks to. About 140 are known by name, such as Google Fonts, Stripe, Cloudflare, jsDelivr, HubSpot and Intercom. The rest show up under their address.'],
   ['Does it work on a local site or a preview?', 'Yes. Try gotghosted localhost:3000. The GitHub Action does the same in a pull request and can stop a release that would go blank.'],
   ['What does it not see?', 'Other pages, anything after a click and anything behind a login. If your own hosting or DNS goes down, the whole page goes with it, and no change to the page can prevent that.'],
   ['Is anything uploaded?', 'No. The report is one file on your computer that loads nothing from the internet.'],

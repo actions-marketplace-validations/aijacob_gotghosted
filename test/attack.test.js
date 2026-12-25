@@ -74,6 +74,9 @@ test('poisoned page text stays text in every kind of report', async () => {
   assert.ok(!CONTROL.test(terminal(r)), 'no terminal commands in plain text');
   const colour = terminal(r, { color: true }).replace(/\x1b\[[0-9;]*m/g, ''); // eslint-disable-line no-control-regex
   assert.ok(!CONTROL.test(colour), 'only our own colours in the terminal');
+  // GitHub reads commands from the output of a build. None may come from the page.
+  assert.ok(!/::|##\[/.test(terminal(r)), 'no build commands in the terminal');
+  assert.ok(!/##\[/.test(json(r)), 'no build commands in JSON');
   const text = markdown(r);
   assert.ok(!CONTROL.test(text));
   const outside = text.replace(/`[^`\n]*`/g, '').replace(/<sub>.*<\/sub>/, '');
@@ -205,6 +208,20 @@ test('an address that looks like an option is never passed on as one', () => {
     assert.ok(!r.stderr.includes('    at '), 'no stack traces');
   }
   assert.ok(!existsSync('/tmp/pwned'));
+});
+
+test('a file that is not one of our reports is never overwritten', { skip: process.platform === 'win32' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ghost-out-'));
+  const quick = ['--demo', '--only', 'Countcat', '--watch', '2', '--how', 'refuse', ...(process.env.GOTGHOSTED_NO_SANDBOX ? ['--no-sandbox'] : [])];
+  writeFileSync(join(dir, 'index.html'), '<h1>My actual website</h1>');
+  spawnSync('mkfifo', [join(dir, 'pipe.html')]);
+  for (const [flag, name] of [['--out', 'index.html'], ['--out', 'pipe.html'], ['--md', 'index.html'], ['--card', 'index.html'], ['--out', '.']]) {
+    const r = cli([...quick, flag, name], dir);
+    assert.equal(r.status, 2, `${flag} ${name}: ${r.stderr}`);
+  }
+  assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), '<h1>My actual website</h1>');
+  for (let i = 0; i < 2; i++) assert.equal(cli([...quick, '--out', 'r.html', '--md', 'r.md', '--card', 'r.png'], dir).status, 0, 'our own reports can be replaced');
+  rmSync(dir, { recursive: true });
 });
 
 test('a report is never written through a planted link', { skip: process.platform === 'win32' }, () => {

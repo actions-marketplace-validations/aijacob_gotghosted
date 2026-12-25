@@ -3,13 +3,13 @@
 const page = (body, head = '') => `<!doctype html><title>x</title>${head}<body>${body}<p>${'Some ordinary words on an ordinary page. '.repeat(12)}</p><button onclick="1">Ordinary button</button>`;
 const send = (res, type, body, headers = {}) => { res.writeHead(200, { 'content-type': type, 'access-control-allow-origin': '*', ...headers }); res.end(body); };
 const web = (html, headers) => (_q, res, at) => send(res, 'text/html; charset=utf-8', typeof html === 'function' ? html(at) : html, headers);
-const NASTY = '"><img src=x onerror=alert(1)><script>alert(2)</script>${alert(3)}`|\u001b[2J\u001b]0;owned\u0007\u202egnp.exe\u0000';
+const NASTY = '"><img src=x onerror=alert(1)><script>alert(2)</script>${alert(3)}`|\u001b[2J\u001b]0;owned\u0007\u202egnp.exe\u0000 ::error title=owned::pwned ::stop-commands::x ##[add-mask]a ::set-output name=a::b';
 
 export const hostile = {
   // Text and names that try to become code, terminal commands or links in a report.
   'inject.evil.test/': web((at) => page(`<h1></h1><button id=b>x</button><script src="${at('cdn.evil.test')}/a%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E.js"></script><script>
     const n=${JSON.stringify(NASTY).replace(/</g, '\\u003c')};document.title=n;document.querySelector('h1').textContent=n;b.textContent=n;b.onclick=()=>{};</script>`)),
-  'cdn.evil.test/a%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E.js': (_q, res) => send(res, 'text/javascript', `const w=document.createElement('p');w.textContent=${JSON.stringify(`WIDGET ${NASTY} [click](javascript:alert(1)) ![x](http://evil.test/pixel) | a | <b>bold</b>`)};document.body.append(w);const q=document.createElement('button');q.textContent='Buy '+${JSON.stringify(NASTY)};q.onclick=()=>{};document.body.append(q)`),
+  'cdn.evil.test/a%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E.js': (_q, res) => send(res, 'text/javascript', `const w=document.createElement('p');w.textContent=${JSON.stringify(`WIDGET ${NASTY} [click](javascript:alert(1)) ![x](http://evil.test/pixel) | a | <b>bold</b>`)};document.body.append(w);for(const t of ['please ::error::pwned','go ##[add-mask]a']){const e=document.createElement('p');e.textContent=t;document.body.prepend(e)}const q=document.createElement('button');q.textContent='Buy '+${JSON.stringify(NASTY)};q.onclick=()=>{};document.body.append(q)`),
   // Reaching for the computer that runs the test.
   'reach.evil.test/': web((at) => page(`<script>
     const hit=(u)=>{fetch(u,{mode:'no-cors'}).catch(()=>{});new Image().src=u};

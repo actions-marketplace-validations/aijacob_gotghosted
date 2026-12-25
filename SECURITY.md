@@ -19,7 +19,8 @@ Please report it to aijacob@oldport.ae instead of opening an issue, with the pag
 | Alerts, popups, leave-this-page traps, downloads | Dismissed, closed, refused |
 | Redirects to `file:` and `chrome:` addresses | Refused |
 | Addresses that look like command line options | Never passed to the browser or a shell |
-| A planted link where the report will be written | Refused, the target is untouched |
+| Page text that poses as a GitHub Actions command, such as `::error::` | Taken apart before it reaches the build log |
+| A planted link where the report will be written, or a file there that is not a gotghosted report | Refused, the file is untouched |
 | Random bytes and broken requests sent to the proxy | Refused. It only listens on `127.0.0.1` |
 | Broken and oversized pictures | Refused before they use memory |
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { appendFileSync, lstatSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, lstatSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { gotghosted, launch, UserError, VERSION, html, terminal, markdown, json, card } from '../src/index.js';
@@ -65,18 +65,38 @@ function options() {
   return { v, url: positionals[0], how: how && [...new Set(how)], watch: number('watch', 2, 120), max: number('max', 1, 200), parallel: number('parallel', 1, 8) };
 }
 
-/** Never writes through a link that something else put in the way. */
+/** Is this one of our own earlier reports? Only those may be replaced. */
+function ours(path, size) {
+  if (!size) return true;
+  const start = Buffer.alloc(Math.min(size, 4096));
+  const fd = openSync(path, 'r');
+  try { readSync(fd, start, 0, start.length, 0); } finally { closeSync(fd); }
+  if (start.length > 24 && start.readUInt32BE(0) === 0x89504e47) return start.readUInt32BE(16) === 1200 && start.readUInt32BE(20) === 630;
+  const text = start.toString('utf8');
+  return text.includes('<meta name="generator" content="gotghosted">') || (text.startsWith('## ') && size < 200000 && readFileSync(path, 'utf8').includes('Tested by [gotghosted]'));
+}
+
+/** Stops before the test starts when a report could not be written afterwards. */
+function mayWrite(path) {
+  let there;
+  try { there = lstatSync(resolve(path)); } catch (e) { if (e.code === 'ENOENT') return; throw new UserError(`Could not look at ${path}: ${e.code}`); }
+  if (there.isSymbolicLink()) throw new UserError(`${path} is a link to another file. Choose another name.`);
+  if (!there.isFile()) throw new UserError(`${path} is not a file. Choose another name.`);
+  if (!ours(resolve(path), there.size)) throw new UserError(`${path} already exists and is not a gotghosted report, so it was left alone. Choose another name.`);
+}
+
 function save(path, data) {
-  const full = resolve(path);
-  try { if (lstatSync(full).isSymbolicLink()) throw new UserError(`${path} is a link to another file. Choose another name.`); } catch (e) { if (e.code !== 'ENOENT') throw e; }
-  try { writeFileSync(full, data); } catch (e) { throw new UserError(`Could not write ${path}: ${e.code || e.message}`); }
-  return full;
+  mayWrite(path);
+  try { writeFileSync(resolve(path), data); } catch (e) { throw new UserError(`Could not write ${path}: ${e.code || e.message}`); }
+  return resolve(path);
 }
 
 async function main() {
   const { v, url, how, watch, max, parallel } = options();
   if (v.version) { console.log(VERSION); return 0; }
   if (v.help || (!url && !v.demo)) { console.log(HELP); return url || v.help ? 0 : 2; }
+
+  for (const file of [v.out, v.card, v.md]) if (file !== undefined) mayWrite(file);
 
   const live = process.stderr.isTTY && !v.json;
   let shown = 0;

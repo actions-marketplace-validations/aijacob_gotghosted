@@ -159,6 +159,7 @@ export function html(report) {
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="generator" content="gotghosted">
 <title>${t(headline(report), 200)}</title>
 <style>${css}</style>
 </head>
