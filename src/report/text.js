@@ -73,7 +73,7 @@ export function json(report) {
       results: s.results.map((r) => ({ how: r.how, verdict: r.verdict, why: r.why, firstPaint: r.paint ?? null, neverReady: !!r.stuck, ...(r.wobbly ? { firstTry: r.wobbly } : {}) })),
       fixes: s.fixes,
     })),
-    untested: report.untested,
+    untested: report.untested, neverAnswers: report.neverAnswers,
   // eslint-disable-next-line no-control-regex
   }, null, 2).replace(/[\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`).replace(/##\[/g, '#\\u0023[')}\n`;
 }

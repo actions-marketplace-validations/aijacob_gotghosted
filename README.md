@@ -89,11 +89,12 @@ So gotghosted tries both, and they often disagree:
 | **Scratched** | Something small is missing: an image, a widget, a font |
 | **Fine** | Nobody would notice |
 
-Three things it catches that a normal check does not:
+It also catches what a normal check does not:
 
 - **Buttons that look fine and do nothing.** It asks the browser which buttons are wired up, before and during the outage, and crosses out the dead ones on the screenshot.
 - **Scripts that hold up other scripts.** A `defer` script that hangs blocks every deferred and module script after it. That is how a small analytics tag can take a whole menu with it.
 - **Shared outages.** If several services come through the same company, such as Cloudflare or Fastly, they are also cut off together, because that is how they fail.
+- **Addresses that are already dead.** Old development servers and retired hosts that the page still asks for, every time somebody visits.
 
 Each finding comes with a fix that fits how your page loads that service, not a general tip.
 

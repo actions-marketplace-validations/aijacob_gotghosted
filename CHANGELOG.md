@@ -8,5 +8,6 @@ First release.
 - Three kinds of outage: never answers, fails at once, sends an error page.
 - Five verdicts: blank, broken, slow, scratched, fine. Bad results are checked twice.
 - Finds buttons that are still on screen but no longer do anything.
+- Names addresses the page still asks for that never answer, such as an old development server.
 - Reports as one HTML file, a share picture, text, Markdown and JSON.
 - Command line, GitHub Action, JavaScript API and agent skill. No dependencies.

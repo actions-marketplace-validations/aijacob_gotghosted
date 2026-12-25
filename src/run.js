@@ -40,16 +40,17 @@ async function pool(jobs, size) {
 /** Hosts a set of visits talked to, with who answered. */
 export function hostsOf(visits) {
   const all = new Map();
-  const add = (host, provider, type) => {
-    const h = all.get(host) || { host, provider: null, count: 0, types: new Set() };
+  const add = (host, provider, type, answered) => {
+    const h = all.get(host) || { host, provider: null, count: 0, types: new Set(), answered: false };
     h.count++;
+    h.answered ||= answered;
     h.provider ||= provider || null;
     if (type) h.types.add(type);
     all.set(host, h);
   };
   for (const v of visits) for (const q of v.requests) {
-    for (const hop of q.hops || []) add(hop.host, hop.provider, q.type);
-    add(q.host, q.provider, q.type);
+    for (const hop of q.hops || []) add(hop.host, hop.provider, q.type, true);
+    add(q.host, q.provider, q.type, q.status > 0 || !q.failed);
   }
   return [...all.values()];
 }
@@ -97,7 +98,10 @@ export async function gotghosted(o) {
 
     // Redirects such as example.com -> www.example.com count as the page itself, and so does the address that was asked for.
     const path = new Set([main, cleanHost(new URL(url).hostname), ...good.flatMap((v) => v.requests.filter((q) => q.main).flatMap((q) => [q.host, ...(q.hops || []).map((h) => h.host)]))]);
-    const hosts = hostsOf(good).filter((h) => h.host === main || !path.has(h.host));
+    const met = hostsOf(good).filter((h) => h.host === main || !path.has(h.host));
+    // Some addresses fail on a normal day too: old names, development servers. There is nothing to cut off.
+    const hosts = met.filter((h) => h.answered);
+    const gone = met.filter((h) => !h.answered).map((h) => h.host).slice(0, 20);
     const every = groupServices(hosts, main, o.names);
     const wanted = (s, words) => words.some((w) => { const x = w.toLowerCase(); return s.id === x || s.name.toLowerCase() === x || s.hosts.some((h) => h === x || h.endsWith(`.${x}`)); });
     let services = every.filter((s) => (!o.only?.length || wanted(s, o.only)) && !(o.skip?.length && wanted(s, o.skip)));
@@ -154,7 +158,7 @@ export async function gotghosted(o) {
       hostedBy: hosts.find((h) => h.host === main)?.provider || null,
       browser: String(browser.version.product).slice(0, 60),
       normal: { firstPaint: n.firstPaint, chars: n.chars, buttons: n.buttons.length, moving: n.moving, frames: a.frames, shot: a.shot },
-      attachment: attachment(rows), services: rows, untested: left,
+      attachment: attachment(rows), services: rows, untested: left, neverAnswers: gone,
     };
   } finally {
     if (own) await browser.close();

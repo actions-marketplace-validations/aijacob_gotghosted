@@ -66,6 +66,7 @@ const askedHost = (report) => { try { return new URL(report.asked).hostname; } c
 
 export const limits = (report) => [
   siteOf(askedHost(report)) !== siteOf(report.host) ? `You asked for ${clean(askedHost(report), 80)}, which sent us on to ${clean(report.host, 80)}. That is the page we tested.` : '',
+  report.neverAnswers?.length ? `Never answered, even on a normal day, although the page asks for it: ${clean(and(report.neverAnswers), 300)}.` : '',
   report.normal.moving > 0.15 ? 'This page changes from one visit to the next, so moving parts were left out of the comparison.' : '',
   report.services.some((s) => s.results.some((r) => r.wobbly)) ? 'Where two tries disagreed, the milder result is shown.' : '',
   report.untested.length ? `Not tested, because of the limit on how many services to try: ${clean(and(report.untested), 300)}.` : '',

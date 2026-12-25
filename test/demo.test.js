@@ -29,6 +29,16 @@ test('an error page is a third kind of outage', { timeout: 120000 }, async () =>
   assert.deepEqual(r.services.map((s) => [s.name, s.verdict]), [['Libhub', 'broken'], ['Countcat', 'fine']]);
 });
 
+test('an address that never answers is named, not tested', async () => {
+  const page = (_q, res, at) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(`<!doctype html><h1>Leftovers</h1><p>${'Some words here. '.repeat(20)}</p><img src="http://blueprint.local/a.png"><script async src="${at('tags.countcat.test')}/count.js"></script>`); };
+  const old = await startDemo({ pages: { 'old.oldport.test/': page } });
+  const r = await gotghosted({ url: `${old.at('old.oldport.test')}/`, mapped: old.mapped, browser, how: ['refuse'] });
+  await old.close();
+  assert.deepEqual(r.neverAnswers, ['blueprint.local']);
+  assert.deepEqual(r.services.map((s) => s.hosts[0]), ['tags.countcat.test']);
+  assert.match(terminal(r), /Never answered, even on a normal day.*blueprint\.local/);
+});
+
 test('asking for a service the page does not use says what it does use', async () => {
   await assert.rejects(gotghosted({ url: shop.url, mapped: shop.mapped, names: shop.names, browser, only: ['Stripe'] }), /does not use Stripe\. It uses: .*Starly/);
 });
