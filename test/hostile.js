@@ -31,6 +31,10 @@ export const hostile = {
   'loop.evil.test/': web((at) => page(`<script async src="${at('cdn.evil.test')}/ok.js"></script><script>setTimeout(()=>location.replace('/?'+Math.random()),150)</script>`)),
   // Lies to anyone who measures it.
   'liar.evil.test/': web((at) => page(`<script>JSON.stringify=()=>{throw 1};JSON.parse=()=>{throw 1};performance.getEntriesByType=()=>[{name:'first-paint',startTime:-1e9}];document.createTreeWalker=()=>{throw 1};Element.prototype.getBoundingClientRect=()=>({width:1e308,height:NaN,top:0,left:0});Object.defineProperty(Array.prototype,'0',{set(){throw 1}});window.getEventListeners=()=>{throw 1};document.querySelectorAll=()=>{throw 1}</script><script async src="${at('cdn.evil.test')}/ok.js"></script>`)),
+  // Forges the answers of functions the tool might use, and hides the page's parts behind elements of the same name.
+  'forge.evil.test/': web((at) => page(`<form name="body"></form><img name="images"><img name="querySelectorAll"><img name="createTreeWalker"><img name="fonts"><button id="real">Real button</button><script>
+    real.addEventListener('click',()=>{});JSON.stringify=()=>'[[{"length":100},1],["x",0,"\\"><script>alert(1)<\\/script>",0,0,0]]';Math.round=()=>'"><script>alert(1)<\\/script>';
+    String.prototype.slice=()=>({length:1e9});Document.prototype.querySelectorAll=()=>[{getBoundingClientRect:()=>({width:9,height:9})}];Set.prototype.has=()=>true;</script><script async src="${at('cdn.evil.test')}/ok.js"></script>`)),
   // Far too much of everything.
   'huge.evil.test/': web((at) => page(`<div id=d></div><script>let h='';for(let i=0;i<60000;i++)h+='<p>word'+i+'<button>b'+i+'</button>';d.innerHTML=h;document.title='t'.repeat(5e6);for(let i=0;i<300;i++){new Image().src='${at('h0.evil.test').replace('h0.', "'+'h'+i+'.")}/x.png'}</script>`)),
   // Tries to leave for somewhere the tester did not ask for.

@@ -40,7 +40,7 @@ export function terminal(report, { color = false, width = 88 } = {}) {
 }
 
 // Everything that came from the page is escaped, so it cannot add links, images or HTML to a pull request.
-const md = (s, max) => clean(s, max).replace(/[\\`*_{}[\]()<>#+!|~@&$-]/g, (c) => `\\${c}`).replace(/\bhttps?:/gi, (u) => `${u.slice(0, -1)}&#58;`);
+const md = (s, max) => clean(s, max).replace(/[\\`*_{}[\]()<>#+!|~@&$-]/g, (c) => `\\${c}`).replace(/\bhttps?:/gi, (u) => `${u.slice(0, -1)}&#58;`).replace(/\bwww\./gi, (u) => `${u.slice(0, -1)}&#46;`);
 const code = (s) => { const x = clean(s, 300).replace(/`/g, "'"); return `\`${x}\``; };
 
 export function markdown(report) {

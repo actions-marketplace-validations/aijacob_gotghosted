@@ -52,6 +52,7 @@ h1{font-size:54px;line-height:1.02;letter-spacing:-.035em;margin:0 0 16px;font-w
 .top p{font-size:19px;max-width:32em;margin:0 0 22px}
 .stars{background:#eef6f4;border-radius:14px;padding:20px 24px;min-height:150px}
 .stars q{display:block;font-size:19px;font-weight:600;margin-bottom:6px;quotes:none}
+.stars small{display:block;margin-top:14px;font-size:15px}
 .goods{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:0 48px 60px}
 .goods img{width:100%;height:auto;aspect-ratio:340/260;border-radius:12px;display:block;background:#eee}
 .goods h2{font-size:18px;margin:12px 0 0}
@@ -105,7 +106,7 @@ export async function startDemo({ pages = {} } = {}) {
   const server = createServer((req, res) => {
     const host = String(req.headers.host || '').split(':')[0];
     const path = String(req.url).split('?')[0];
-    const send = (type, body, status = 200) => { res.writeHead(status, { 'content-type': type, 'access-control-allow-origin': '*', 'cache-control': 'no-store' }); res.end(body); };
+    const send = (type, body, status = 200) => { res.writeHead(status, { 'content-type': type, 'access-control-allow-origin': at(SHOP), 'cache-control': 'no-store' }); res.end(body); };
     if (pages[host + path]) return pages[host + path](req, res, at);
     if (host === SHOP && path === '/') return send('text/html; charset=utf-8', page(at));
     if (host === 'fonts.typehouse.test' && path === '/css') return send('text/css', `@font-face{font-family:Bricolage;src:url(${at('fonts.typehouse.test')}/bricolage.woff2) format("woff2");font-weight:200 800}`);
@@ -115,7 +116,7 @@ export async function startDemo({ pages = {} } = {}) {
     if (host === 'tags.countcat.test') return send('text/plain', '', 204);
     if (host === 'cdn.libhub.test') return send(js, 'let n=0;const basket=document.querySelector("[data-cart=open]");for(const b of document.querySelectorAll("[data-cart]"))b.addEventListener("click",()=>{if(b.dataset.cart==="add")basket.textContent=`Basket (${++n})`});');
     if (host === 'img.pixelpier.test' && goods[path.slice(1, -4)]) return send('image/svg+xml', picture(goods[path.slice(1, -4)]));
-    if (host === 'widgets.starly.test' && path === '/reviews.js') return send(js, 'document.getElementById("reviews").innerHTML="<q>My jacket has been in the sea twice and still looks better than I do.</q><span>Mariam, boat mechanic</span><p style=\\"margin:14px 0 0;font-size:15px\\">4.9 from 1,284 reviews on Starly</p>"');
+    if (host === 'widgets.starly.test' && path === '/reviews.js') return send(js, 'const box=document.getElementById("reviews");for(const [tag,text] of [["q","My jacket has been in the sea twice and still looks better than I do."],["span","Mariam, boat mechanic"],["small","4.9 from 1,284 reviews on Starly"]]){const e=document.createElement(tag);e.textContent=text;box.append(e)}');
     if (host === 'chat.hellobox.test' && path === '/chat.js') return send(js, 'const c=document.createElement("button");c.className="chat";c.textContent="Ask us anything";c.onclick=()=>{c.textContent="We answer from 9 to 6"};document.body.append(c)');
     return send('text/plain', 'Not found', 404);
   });

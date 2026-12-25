@@ -28,6 +28,7 @@ before(async () => {
   port = secret.address().port;
   const pages = { ...hostile };
   pages['reach.evil.test/'] = (q, res, at) => { const end = res.end.bind(res); res.end = (b) => end(String(b).replaceAll('PORT', port)); hostile['reach.evil.test/'](q, res, at); };
+  pages['go.evil.test/'] = (_q, res) => { res.writeHead(302, { location: `http://127.0.0.1:${port}/secret` }); res.end(); };
   site = await startDemo({ pages });
   browser = await launch({ sandbox: !process.env.GOTGHOSTED_NO_SANDBOX });
 });
@@ -92,6 +93,20 @@ test('a public site cannot reach this computer, the local network or cloud metad
   // The same page is allowed to when the person asks for it, which proves the test can fail.
   await run('reach', { allowPrivate: true });
   assert.ok(hits.length > 0);
+});
+
+test('a public site cannot redirect the visit to this computer', async () => {
+  hits.length = 0;
+  await assert.rejects(gotghosted({ url: `${site.at('go.evil.test')}/`, mapped: site.mapped, browser, how: ['silence'], watch: 3 }), /did not open/);
+  assert.deepEqual(hits, []);
+});
+
+test('a page cannot forge what we measure', async () => {
+  const r = await run('forge');
+  assert.ok(r.normal.chars > 100, 'the real text is read');
+  assert.equal(r.normal.buttons, 2, 'the real buttons are read');
+  assert.equal(r.services[0].verdict, 'fine');
+  assert.deepEqual((await openReport(html(r))).wrong, []);
 });
 
 test('a name that points at a private address is refused after the lookup', async () => {

@@ -1,6 +1,6 @@
 // Runs inside the page, in a world of its own that the page's scripts cannot
 // reach. It must stay self-contained: it is turned into text and sent over.
-/* global document, performance, NodeFilter, innerHeight, innerWidth, getEventListeners, location, getComputedStyle */
+/* global document, performance, Document, NodeFilter, innerHeight, innerWidth, location */
 
 export function lookAround() {
   const started = performance.now();
@@ -9,7 +9,11 @@ export function lookAround() {
   const shown = (el) => {
     try { return el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: false }); } catch { return true; }
   };
-  const out = { ready: document.readyState, title: clip(document.title, 200), url: String(location.href).slice(0, 2000) };
+  // A page can hide document.body or document.images behind an element of that name, so ask the prototype.
+  const real = (key) => Object.getOwnPropertyDescriptor(Document.prototype, key).get.call(document);
+  const all = (what) => Document.prototype.querySelectorAll.call(document, what);
+  const body = real('body');
+  const out = { ready: real('readyState'), title: clip(String(real('title')).slice(0, 2000), 200), url: String(location.href).slice(0, 2000) };
   const nav = performance.getEntriesByType('navigation')[0] || {};
   const paint = Object.fromEntries(performance.getEntriesByType('paint').map((e) => [e.name, Math.round(e.startTime)]));
   out.status = nav.responseStatus || 0;
@@ -22,8 +26,8 @@ export function lookAround() {
   let chars = 0;
   let near = 0;
   const texts = new Set();
-  if (document.body) {
-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  if (body) {
+    const walk = Document.prototype.createTreeWalker.call(document, body, NodeFilter.SHOW_TEXT);
     const seen = new Map();
     for (let n = 0, node; n < 60000 && (node = walk.nextNode()); n++) {
       if (n % 500 === 0 && late()) break;
@@ -48,18 +52,18 @@ export function lookAround() {
   out.near = near;
   out.texts = [...texts];
 
-  const images = [...document.images].slice(0, 2000).filter((i) => i.currentSrc || i.src);
+  const images = [...all('img')].slice(0, 2000).filter((i) => i.currentSrc || i.src);
   out.images = { total: images.length, ok: images.filter((i) => i.complete && i.naturalWidth > 0).length };
-  out.frames = [...document.querySelectorAll('iframe[src]')].slice(0, 100).map((f) => {
+  out.frames = [...all('iframe[src]')].slice(0, 100).map((f) => {
     const box = f.getBoundingClientRect();
     return { src: String(f.src).slice(0, 500), area: Math.round(box.width * box.height), shown: box.width > 40 && box.height > 40 && shown(f), near: box.top < innerHeight && box.bottom > 0 };
   });
   out.fonts = [];
-  try { for (const f of document.fonts) if (out.fonts.length < 200 && f.status !== 'unloaded') out.fonts.push({ family: clip(f.family, 60).replace(/["']/g, ''), status: f.status }); } catch { /* old browser */ }
+  try { for (const f of real('fonts')) if (out.fonts.length < 200 && f.status !== 'unloaded') out.fonts.push({ family: clip(f.family, 60).replace(/["']/g, ''), status: f.status }); } catch { /* old browser */ }
 
   const blocking = new Set(performance.getEntriesByType('resource').filter((e) => e.renderBlockingStatus === 'blocking').map((e) => e.name));
   out.tags = [];
-  for (const el of document.querySelectorAll('script[src],link[rel~="stylesheet"][href]')) {
+  for (const el of all('script[src],link[rel~="stylesheet"][href]')) {
     if (out.tags.length >= 400) break;
     const src = el.src || el.href;
     out.tags.push({
@@ -68,38 +72,37 @@ export function lookAround() {
       injected: !!el.async && !el.hasAttribute('async'), blocking: blocking.has(src),
     });
   }
-  out.scroll = document.documentElement ? document.documentElement.scrollHeight : 0;
+  out.scroll = real('documentElement')?.scrollHeight || 0;
   return JSON.stringify(out);
 }
 
-/** Runs in the page's own world with the console helpers, to see which buttons are wired up. */
-export function pressable() {
+/**
+ * Which buttons are wired up. The browser hands over the elements that listen
+ * for clicks, so this too runs out of the page's reach.
+ */
+export function pressable(...listening) {
   const started = performance.now();
-  const kinds = ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'submit', 'keydown'];
-  const cache = new Map();
-  const wired = (el) => {
-    if (cache.has(el)) return cache.get(el);
-    let yes = false;
-    try { const l = getEventListeners(el); yes = kinds.some((k) => l[k] && l[k].length > 0); } catch { /* not available */ }
-    cache.set(el, yes);
-    return yes;
-  };
+  const all = (what) => Document.prototype.querySelectorAll.call(document, what);
+  const wired = new Set(listening);
+  const root = document.documentElement;
   const out = [];
-  for (const el of document.querySelectorAll('button,[role="button"],input[type="submit"],input[type="button"],a[href^="#"],a[href^="javascript:"],a:not([href])[class]')) {
+  for (const el of all('button,[role="button"],input[type="submit"],input[type="button"],a[href^="#"],a[href^="javascript:"],a:not([href])[class]')) {
     if (out.length >= 300 || performance.now() - started > 1500) break;
     const box = el.getBoundingClientRect();
     if (box.width < 4 || box.height < 4) continue;
     try { if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; } catch { /* old browser */ }
-    const name = String(el.getAttribute('aria-label') || el.innerText || el.value || el.title || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const name = String(el.getAttribute('aria-label') || el.innerText || el.getAttribute('value') || el.getAttribute('title') || '').slice(0, 2000).replace(/\s+/g, ' ').trim().slice(0, 60);
     if (!name) continue;
     let live = false;
     // A listener on the document says nothing: every analytics script adds one.
-    for (let at = el; at && at !== document.body && at !== document.documentElement; at = at.parentElement) if (wired(at)) { live = true; break; }
+    for (let at = el; at && at !== root && at.tagName !== 'BODY'; at = at.parentElement) if (wired.has(at)) { live = true; break; }
     const type = (el.getAttribute('type') || '').toLowerCase();
-    if (!live && el.form && type !== 'button' && el.tagName !== 'A') live = true;
+    if (!live && el.tagName !== 'A' && type !== 'button' && el.closest('form')) live = true;
     if (!live && el.tagName === 'A' && /^#./.test(el.getAttribute('href') || '')) live = true;
     if (!live && (el.hasAttribute('popovertarget') || el.hasAttribute('commandfor') || el.hasAttribute('onclick'))) live = true;
     out.push([name, live ? 1 : 0, Math.round(box.left), Math.round(box.top), Math.round(box.width), Math.round(box.height)]);
   }
   return JSON.stringify(out);
 }
+
+export const PRESSES = new Set(['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'submit', 'keydown']);

@@ -2,7 +2,7 @@
 // writes down everything a visitor would have seen.
 import { startProxy, cleanHost } from './proxy.js';
 import { providerOf } from './services.js';
-import { lookAround, pressable } from './measure.js';
+import { lookAround, pressable, PRESSES } from './measure.js';
 import { readPng, blocks, ink } from './image.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -182,16 +182,24 @@ export async function visit(browser, { url, how = null, cut = new Set(), watch =
       const made = await tell('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'gotghosted' }, 2500);
       world = made.executionContextId;
     };
-    const ask = async (fn, own) => {
+    const ask = async (question) => {
       for (let turn = 0; turn < 2; turn++) {
         try {
-          if (own && (!world || turn)) await enter();
-          const r = await tell('Runtime.evaluate', { expression: `(${fn})()`, returnByValue: true, ...(own ? { contextId: world } : { includeCommandLineAPI: true }) }, 5000);
-          if (r.exceptionDetails) throw new Error('the page did not answer');
-          return JSON.parse(r.result.value);
-        } catch (error) { if (turn || !own) return null; world = null; void error; }
+          if (!world || turn) await enter();
+          return await question();
+        } catch { world = null; }
       }
       return null;
+    };
+    const read = (r) => { if (r.exceptionDetails) throw new Error('the page did not answer'); return JSON.parse(r.result.value); };
+    const lookNow = async () => read(await tell('Runtime.evaluate', { expression: `(${lookAround})()`, returnByValue: true, contextId: world }, 5000));
+    const buttonsNow = async () => {
+      // The one thing taken from the page's own side is a handle on window.document, which no script can replace.
+      const doc = await tell('Runtime.evaluate', { expression: 'document' }, 3000);
+      const { listeners } = await tell('DOMDebugger.getEventListeners', { objectId: doc.result.objectId, depth: -1 }, 6000);
+      const ids = [...new Set(listeners.filter((l) => PRESSES.has(l.type) && l.backendNodeId).map((l) => l.backendNodeId))].slice(0, 2000);
+      const nodes = await Promise.all(ids.map((backendNodeId) => tell('DOM.resolveNode', { backendNodeId, executionContextId: world }, 5000).then((r) => r.object, () => null)));
+      return read(await tell('Runtime.callFunctionOn', { functionDeclaration: String(pressable), executionContextId: world, arguments: nodes.filter(Boolean).map((n) => ({ objectId: n.objectId })), returnByValue: true }, 5000));
     };
     const painted = async () => {
       try {
@@ -235,8 +243,8 @@ export async function visit(browser, { url, how = null, cut = new Set(), watch =
     }
     result.took = Date.now() - start;
     if (deaf > 2) return result; // hopeless: something on the page keeps the processor to itself
-    result.look = await ask(lookAround, true);
-    result.buttons = result.look ? await ask(pressable, false) || [] : [];
+    result.look = await ask(lookNow);
+    result.buttons = result.look ? await ask(buttonsNow) || [] : [];
     if (!result.look) return result;
     if (!how) result.fontSheets = await fontSheets(tell, sheets, cleanHost(new URL(url).hostname));
     if (result.look?.firstPaint !== null && !result.crashed) {
