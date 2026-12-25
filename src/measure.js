@@ -67,7 +67,7 @@ export function lookAround() {
     if (out.tags.length >= 400) break;
     const src = el.src || el.href;
     out.tags.push({
-      tag: el.tagName.toLowerCase(), url: String(src).slice(0, 500), head: !!el.closest('head'),
+      tag: el.tagName.toLowerCase(), url: String(src).slice(0, 1500), head: !!el.closest('head'),
       async: !!el.async, defer: !!el.defer, module: el.type === 'module', media: clip(el.media, 40),
       injected: !!el.async && !el.hasAttribute('async'), blocking: blocking.has(src),
     });

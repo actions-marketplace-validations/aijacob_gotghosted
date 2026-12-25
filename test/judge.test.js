@@ -74,6 +74,11 @@ test('advice: font stylesheets and other stylesheets are told apart', () => {
   assert.match(advise('blank', { ...base(t), fontSheets: [url] }, ['fonts.x.com'], [])[0].text, /font stylesheet/);
   assert.match(advise('blank', base(t), ['fonts.x.com'], [])[0].text, /until this stylesheet/);
 });
+test('advice: a fix can be pasted, however long the address', () => {
+  const url = `https://fonts.x.com/css2?family=${'Inter:wght@400;500&family='.repeat(20)}End`;
+  const fix = advise('blank', { ...base([tag({ tag: 'link', url })]), fontSheets: [url] }, ['fonts.x.com'], [])[0].code;
+  assert.ok(fix.includes('End') && !fix.includes('…'));
+});
 test('advice: code is escaped and nothing is said when nothing is wrong', () => {
   const t = [tag({ url: 'https://cdn.x.com/a.js?"><img src=x>' })];
   assert.ok(!advise('blank', base(t), ['cdn.x.com'], [])[0].code.includes('"><img'));

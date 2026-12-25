@@ -136,7 +136,7 @@ function service(report, s, full) {
   const part = (r, html) => `<div data-how="${r.how}"${r === start ? '' : ' hidden'}>${html}</div>`;
   const left = s.results.map((r) => part(r, `<div class="chat"><p>${ask}</p>${r.how === 'silence' ? '<small>Delivered</small>' : r.how === 'refuse' ? '<small class="no">Not delivered</small>' : '<small>500 Internal Server Error</small>'}</div>
 <ul class="why">${(r.why.length ? r.why : ['No visible difference.']).map((w) => `<li>${t(w, 400)}</li>`).join('')}</ul>`)).join('');
-  const fixes = s.fixes.map((f) => `<div class="fix"><p>${t(f.text, 400)}</p>${f.code ? `<code>${t(f.code, 300)}</code>` : ''}</div>`).join('');
+  const fixes = s.fixes.map((f) => `<div class="fix"><p>${t(f.text, 400)}</p>${f.code ? `<code>${t(f.code, 2000)}</code>` : ''}</div>`).join('');
   const right = s.results.map((r) => part(r, look(report, r, name) + (full && ['blank', 'slow'].includes(r.verdict) ? film(report.normal.frames, r.visit.frames, name, report.screen) : ''))).join('');
   return `<div class="pair"><div>${switcher}${left}${fixes}</div><div>${right}</div></div>`;
 }

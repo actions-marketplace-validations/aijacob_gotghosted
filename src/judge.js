@@ -136,7 +136,7 @@ export function judge(n, r, hosts) {
 }
 
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const short = (url) => (url.length > 96 ? `${url.slice(0, 95)}…` : url);
+const short = (url) => url; // a fix has to work when it is pasted, so it is never cut short
 
 /** What to change, worked out from how the page loads the thing that hurt it. */
 export function advise(verdict, n, hosts, requests, results = []) {

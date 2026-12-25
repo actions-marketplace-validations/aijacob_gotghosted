@@ -32,7 +32,7 @@ async function fontSheets(tell, sheets, main) {
     if (sheet.length > 400000 || hostOf(sheet.sourceURL) === main) continue;
     try {
       const { text } = await tell('CSS.getStyleSheetText', { styleSheetId: sheet.styleSheetId }, 3000);
-      if (onlyFonts(text)) out.push(sheet.sourceURL.slice(0, 500));
+      if (onlyFonts(text)) out.push(sheet.sourceURL.slice(0, 1500));
     } catch { /* gone already */ }
   }
   return out;
