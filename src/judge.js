@@ -55,6 +55,13 @@ export function normal(visits) {
   };
 }
 
+/** Did the site itself start refusing us during this visit? Then the visit says nothing about the outage. */
+export function turnedAway(r, normals, hosts) {
+  const cut = new Set(hosts);
+  const count = (v) => v.requests.filter((q) => !cut.has(q.host) && (q.status === 429 || q.status === 503) && q.type !== 'Image').length;
+  return count(r) > Math.max(...normals.map(count));
+}
+
 /** The first picture that shows most of what the finished page shows. */
 export function seenAt(frames, full) {
   const f = frames.find((x) => x.ink !== null && x.ink >= full * 0.6 && x.ink > 0.01);
@@ -100,10 +107,11 @@ export function judge(n, r, hosts) {
   const styles = n.tags.filter((t) => t.tag === 'link' && cut.has(hostOf(t.url)) && !n.fontSheets.includes(t.url));
   const unstyled = styles.length > 0 && differs > 0.3;
 
-  if (textLoss >= 0.5 || nearLoss >= 0.5) say('broken', `${pct(Math.max(textLoss, nearLoss))} of the text ${nearLoss > textLoss ? 'on the first screen ' : ''}is missing${goneTexts.length ? `, such as ${list(goneTexts, 2)}` : ''}.`);
-  else if (textLoss >= 0.02 && goneTexts.length && n.chars - l.chars > 15) say('scratched', `Some text is missing: ${list(goneTexts)}.`);
+  // A cookie wall can be most of the first screen. Losing only that is no loss.
+  if (textLoss >= 0.5 || (nearLoss >= 0.5 && textLoss >= 0.1)) say('broken', `${pct(Math.max(textLoss, nearLoss))} of the text ${nearLoss > textLoss ? 'on the first screen ' : ''}is missing${goneTexts.length ? `, such as ${list(goneTexts, 2)}` : ''}.`);
+  else if ((textLoss >= 0.02 || nearLoss >= 0.2) && goneTexts.length && n.chars - l.chars > 15) say('scratched', `Some text is missing: ${list(goneTexts)}.`);
   if (unstyled) say('broken', `The page loses its styling and looks ${pct(differs)} different.`);
-  if (dead.length) say(dead.length >= 3 || dead.length >= n.buttons.length * 0.25 ? 'broken' : 'scratched', `${dead.length === 1 ? 'A button is' : `${dead.length} buttons are`} on screen but ${dead.length === 1 ? 'does' : 'do'} nothing: ${list(dead)}.`);
+  if (dead.length) say(dead.length >= 3 || dead.length >= n.buttons.length * 0.5 ? 'broken' : 'scratched', `${dead.length === 1 ? 'A button is' : `${dead.length} buttons are`} on screen but ${dead.length === 1 ? 'does' : 'do'} nothing: ${list(dead)}.`);
   if (gone.length) say(gone.length >= 3 && gone.length >= n.buttons.length * 0.5 ? 'broken' : 'scratched', `${gone.length === 1 ? 'A button never appears' : `${gone.length} buttons never appear`}: ${list(gone)}.`);
 
   const paintLate = l.firstPaint - n.firstPaint;

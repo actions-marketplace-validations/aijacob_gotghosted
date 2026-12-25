@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advise, attachment, judge, normal, worst } from '../src/judge.js';
+import { advise, attachment, judge, normal, turnedAway, worst } from '../src/judge.js';
 import { groupProviders, groupServices, knownService, providerOf, siteOf } from '../src/services.js';
 import { onlyFonts } from '../src/visit.js';
 import { clean, headline } from '../src/words.js';
@@ -21,13 +21,24 @@ test('an identical page is fine', () => assert.deepEqual(judge(n, visit(), ['cdn
 test('a late page is slow', () => assert.equal(judge(n, visit({}, { firstPaint: 4100 }), []).verdict, 'slow'));
 test('a second more is not slow', () => assert.equal(judge(n, visit({}, { firstPaint: 1300 }), []).verdict, 'fine'));
 test('dead buttons break a page', () => {
-  const r = judge(n, visit({ buttons: [['Buy', 0, 1, 2, 30, 10], ['Menu', 1], ['Search', 1]] }), []);
+  const r = judge(n, visit({ buttons: [['Buy', 0, 1, 2, 30, 10], ['Menu', 0, 5, 5, 9, 9], ['Search', 1]] }), []);
   assert.equal(r.verdict, 'broken');
-  assert.match(r.why[0], /A button is on screen but does nothing: “Buy”/);
-  assert.deepEqual(r.marks, [[1, 2, 30, 10]]);
+  assert.match(r.why[0], /2 buttons are on screen but do nothing: “Buy”, “Menu”/);
+  assert.deepEqual(r.marks, [[1, 2, 30, 10], [5, 5, 9, 9]]);
+  assert.equal(judge(n, visit({ buttons: [['Buy', 0, 1, 2, 30, 10], ['Menu', 1], ['Search', 1]] }), []).verdict, 'scratched', 'one of three is a scratch');
 });
 test('half the text gone breaks a page', () => assert.equal(judge(n, visit({}, { chars: 200, near: 100, texts: words.slice(0, 10) }), []).verdict, 'broken'));
 test('a missing line is a scratch', () => assert.equal(judge(n, visit({}, { chars: 580, texts: words.slice(1) }), []).verdict, 'scratched'));
+test('a cookie wall that never appears does not break the page', () => {
+  assert.equal(judge(n, visit({}, { near: 100, chars: 580, texts: words.slice(1) }), []).verdict, 'scratched');
+});
+test('a visit during which the site itself refused us does not count', () => {
+  const q = (host, status, type = 'Fetch') => ({ host, status, type });
+  const calm = [visit({ requests: [q('me.com', 200)] })];
+  assert.equal(turnedAway(visit({ requests: [q('me.com', 429)] }), calm, ['x.com']), true);
+  assert.equal(turnedAway(visit({ requests: [q('x.com', 503)] }), calm, ['x.com']), false);
+  assert.equal(turnedAway(visit({ requests: [q('me.com', 404)] }), calm, ['x.com']), false);
+});
 test('a missing cookie banner is a scratch, not a break', () => {
   const many = normal([1, 2].map(() => visit({ buttons: [...'abcdefg'].map((x) => [`Button ${x}`, 1]).concat([['Accept', 1], ['Reject', 1], ['Settings', 1]]) })));
   assert.equal(judge(many, visit({ buttons: [...'abcdefg'].map((x) => [`Button ${x}`, 1]) }), []).verdict, 'scratched');

@@ -235,7 +235,9 @@ export async function visit(browser, { url, how = null, cut = new Set(), watch =
       if (t >= most || result.crashed || deaf > 2) break;
       if (t >= least && quiet && (loaded || how === 'silence')) {
         // A blank page is worth watching to the end: it may still recover.
-        if (how !== 'silence' || t >= most || result.frames.at(-1)?.blank !== true || await painted()) break;
+        const last = result.frames.at(-1);
+        if (how !== 'silence' || !last || last.ink === null || last.ink > 0.01) break;
+        if (last.blank && await painted()) break;
       }
       // Some pages never go quiet. Once loaded, a few more seconds is plenty.
       if (loaded && t > Math.max(least, 6000) && how !== 'silence') break;

@@ -5,7 +5,7 @@ import { launch, UserError } from './chrome.js';
 import { cleanHost, isPrivateHost } from './proxy.js';
 import { groupProviders, groupServices } from './services.js';
 import { visit, SCREENS } from './visit.js';
-import { advise, attachment, judge, normal, rank, worst, LEVELS } from './judge.js';
+import { advise, attachment, judge, normal, rank, turnedAway, worst, LEVELS } from './judge.js';
 
 export { UserError };
 export const VERSION = '1.0.0';
@@ -113,12 +113,20 @@ export async function gotghosted(o) {
     const runs = [];
     for (const kind of how) for (const s of targets) runs.push({ s, kind });
     let done = 0;
+    let rest = 0;
     const look = async ({ s, kind }, patient) => {
       const cut = new Set(s.hosts);
-      const r = await visit(browser, { ...base, how: kind, cut, stay: patient ? 5500 : 0 }).catch((error) => {
-        if (browser.gone) throw new UserError('The browser closed in the middle of the test. Try again with --parallel 1.');
-        return { failed: error.message, requests: [], frames: [], buttons: [], look: null };
-      });
+      let r;
+      for (let turn = 0; turn < 3; turn++) {
+        if (rest > Date.now()) await new Promise((go) => setTimeout(go, rest - Date.now()));
+        r = await visit(browser, { ...base, how: kind, cut, stay: patient ? 5500 : 0 }).catch((error) => {
+          if (browser.gone) throw new UserError('The browser closed in the middle of the test. Try again with --parallel 1.');
+          return { failed: error.message, requests: [], frames: [], buttons: [], look: null };
+        });
+        if (!turnedAway(r, good, s.hosts)) break;
+        rest = Date.now() + 6000 * (turn + 1); // too many requests: everybody waits
+        if (turn === 2) r = { ...r, failed: 'the site answered “too many requests”' };
+      }
       return { how: kind, visit: r, ...(r.failed ? { verdict: 'unknown', why: [`Could not be tested: ${r.failed}`] } : judge(n, r, s.hosts)) };
     };
     const results = await pool(runs.map((run) => async () => {
