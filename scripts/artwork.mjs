@@ -3,11 +3,11 @@
 //   PLAYWRIGHT_FROM=/path/to/node_modules/playwright/index.js node scripts/artwork.mjs
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gotghosted, html, launch } from '../src/index.js';
-import { FACES, GHOST } from '../src/report/html.js';
+import { esc, FACES, GHOST } from '../src/report/html.js';
 import { startDemo } from '../demo/server.js';
 
 const out = new URL('../docs/', import.meta.url).pathname;
@@ -19,6 +19,35 @@ await browser.close(); await shop.close();
 report.url = report.url.replace(/:\d+/, '');
 for (const s of report.services) for (const f of s.fixes) if (f.code) f.code = f.code.replace(/(\.test):\d+/g, '$1');
 writeFileSync(join(out, 'demo.html'), html(report));
+
+// The web page: the same shop, with a switch for every service.
+mkdirSync(join(out, 'assets/shop'), { recursive: true });
+writeFileSync(join(out, 'assets/shop/normal.jpg'), report.normal.shot);
+const shopData = report.services.map((s) => {
+  const r = s.results.find((x) => x.how === 'silence');
+  const blank = r.verdict === 'blank' || r.paint >= 2000;
+  if (!blank) writeFileSync(join(out, `assets/shop/${s.id}.jpg`), r.visit.shot);
+  return { id: s.id, name: s.name, about: s.about, verdict: s.verdict, file: s.files[0], blank, marks: r.marks?.length ? r.marks : undefined, why: r.why.slice(0, 1).join(' ') || 'No visible difference. Nobody would miss it.' };
+});
+const faq = [
+  ['Does it take my site down?', 'No. Your site is opened in a browser on your own machine, and the outage only exists inside that browser. The services never notice, because the requests to them stop at your machine.'],
+  ['Which services can it cut off?', 'Any host your page talks to. More than 150 are known by name, such as Google Fonts, Stripe, Cloudflare, jsDelivr, HubSpot and Intercom. The rest show up under their address.'],
+  ['Does it work on a local site or a preview?', 'Yes. Try gotghosted localhost:3000. The GitHub Action does the same in a pull request and can stop a release that would go blank.'],
+  ['What does it not see?', 'Other pages, anything after a click and anything behind a login. If your own hosting or DNS goes down, the whole page goes with it, and no change to the page can prevent that.'],
+  ['Is anything uploaded?', 'No. The report is one file on your computer that loads nothing from the internet.'],
+];
+const study = existsSync(new URL('./study.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('./study.json', import.meta.url))) : null;
+const script = (x) => JSON.stringify(x).replace(/</g, '\\u003c');
+const fill = { '/*FACES*/': FACES(), '<!--GHOST-->': GHOST(), '/*SHOP*/': script(shopData),
+  '<!--PICK-->': shopData.map((s) => `<label><input type="checkbox" aria-label="Cut off ${esc(s.name)}">${esc(s.name)}<small>${esc(s.about)}</small></label>`).join(''),
+  '<!--FAQ-->': faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n'),
+  '<!--STUDY-->': study ? `<section><h2>${esc(study.title)}</h2><p>${esc(study.how)}</p><ul class="nums">${study.numbers.map(([n, x]) => `<li><b>${esc(n)}</b>${esc(x)}</li>`).join('')}</ul></section>` : '',
+  '/*LD*/': script({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'SoftwareApplication', name: 'gotghosted', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux', url: 'https://aijacob.github.io/gotghosted/', image: 'https://aijacob.github.io/gotghosted/assets/social.png', description: 'Outage tester that cuts off each third-party service a website depends on and shows what visitors would see.', license: 'https://opensource.org/license/mit', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@type': 'Person', name: 'Athul Iyju Jacob', url: 'https://athuliyjujacob.com' } },
+    { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] }) };
+let web = readFileSync(new URL('./page.html', import.meta.url), 'utf8');
+for (const [mark, text] of Object.entries(fill)) web = web.split(mark).join(text);
+writeFileSync(join(out, 'index.html'), web);
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_FROM || 'playwright');
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });

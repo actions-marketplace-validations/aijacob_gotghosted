@@ -1,0 +1,19 @@
+name: Wrong verdict
+description: gotghosted said blank, broken or fine, and it was not
+labels: [wrong verdict]
+body:
+  - type: input
+    id: address
+    attributes: { label: Address of the page, placeholder: https://example.com }
+    validations: { required: true }
+  - type: input
+    id: service
+    attributes: { label: Which service, placeholder: Google Fonts }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What did it say, and what really happens? }
+    validations: { required: true }
+  - type: textarea
+    id: json
+    attributes: { label: Output of npx gotghosted <address> --json, render: json }

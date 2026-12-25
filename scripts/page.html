@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gotghosted: see your website when a third-party service goes down</title>
+<meta name="description" content="Free, open source outage tester. It cuts off Cloudflare, Google Fonts, Stripe and every other service your website depends on, one at a time, and shows you what visitors would see.">
+<link rel="canonical" href="https://aijacob.github.io/gotghosted/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your website just got ghosted">
+<meta property="og:description" content="See what visitors get when a service your site depends on goes down. npx gotghosted yoursite.com">
+<meta property="og:url" content="https://aijacob.github.io/gotghosted/">
+<meta property="og:image" content="https://aijacob.github.io/gotghosted/assets/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd0dc">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23d81e4a' d='M8 30C8 15 18 5 32 5s24 10 24 25v27c0 3-3 4-5 2l-5-5-6 5c-2 1-3 1-4 0l-5-5-6 5c-1 1-3 1-4 0l-5-5-3 4c-2 2-5 1-5-2z'/%3E%3Ccircle cx='24' cy='29' r='4' fill='%23fff'/%3E%3Ccircle cx='41' cy='29' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<script type="application/ld+json">/*LD*/</script>
+<style>/*FACES*/
+:root{--blush:#ffd0dc;--petal:#fff0f4;--oxblood:#4a0f26;--cherry:#d81e4a;--dust:#8a5567}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--petal);color:var(--oxblood);font:18px/1.55 Instrument,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:3px}
+.in{max-width:1120px;margin:0 auto;padding:0 28px}
+.top{background:var(--blush);padding:26px 0 60px}
+nav{display:flex;align-items:center;gap:10px;margin-bottom:54px}
+nav b{font:24px/1 Bagel,system-ui,sans-serif;margin-right:auto}
+nav a{margin-left:18px}
+.ghost{width:30px;height:30px;fill:#fff}
+.ghost .eye{fill:var(--oxblood)}
+h1{font:clamp(44px,8.6vw,104px)/.96 Bagel,system-ui,sans-serif;margin:0 0 24px;max-width:9em}
+.lead{font-size:22px;line-height:1.45;max-width:31em;margin:0 0 28px}
+.cmd{display:inline-flex;align-items:stretch;background:var(--oxblood);color:#fff;border-radius:10px;max-width:100%}
+.cmd code{padding:14px 20px;overflow-wrap:anywhere}
+code{font:17px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cmd button{border:0;border-left:1px solid #84405a;background:none;color:#fff;font:600 16px Instrument,system-ui,sans-serif;padding:0 18px;cursor:pointer;min-width:84px}
+h2{font:clamp(30px,4vw,44px)/1.08 Bagel,system-ui,sans-serif;margin:0 0 14px;max-width:17em}
+section{padding:64px 0 0}
+section>p{max-width:42em;margin:0 0 18px}
+.try{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px;margin-top:28px;align-items:start}
+.pick{border:0;margin:0;padding:0}
+.pick legend{padding:0;margin-bottom:8px;color:var(--dust)}
+.pick label{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:2px solid var(--blush);cursor:pointer}
+.pick label:last-child{border-bottom:2px solid var(--blush)}
+.pick input{appearance:none;width:40px;height:24px;margin:0;border-radius:12px;background:var(--oxblood);position:relative;flex:none;cursor:pointer}
+.pick input::after{content:"";position:absolute;left:19px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.pick input:checked{background:none;box-shadow:inset 0 0 0 2px var(--cherry)}
+.pick input:checked::after{left:4px;background:var(--cherry)}
+.pick :focus-visible{outline:3px solid var(--cherry);outline-offset:3px}
+.pick small{color:var(--dust);margin-left:auto;font-size:15px}
+.win{background:#fff;border:3px solid var(--oxblood);border-radius:14px;overflow:hidden;aspect-ratio:1280/800;position:relative}
+.win img{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
+.win svg:not(.ghost){position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--cherry);stroke-width:6}
+.none{height:100%;display:grid;place-items:center;text-align:center;color:var(--dust);font-size:20px}
+.none .ghost{width:96px;height:96px;fill:var(--blush);display:block;margin:0 auto 10px}
+.say{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;margin-top:18px;min-height:104px}
+.say p{margin:0;max-width:27em;font-weight:600;font-size:19px;line-height:1.4}
+.chat{display:flex;flex-direction:column;align-items:flex-end;flex:none;max-width:52%}
+.chat span{background:var(--cherry);color:#fff;border-radius:22px 22px 5px 22px;padding:10px 17px}
+.chat small{color:var(--dust);margin-top:4px;font-size:15px}
+.find{columns:2;column-gap:48px;padding:0;margin:26px 0 0;list-style:none}
+.find li{break-inside:avoid;margin-bottom:22px}
+.find b{display:block;font-size:20px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin:26px 0 0;padding:0;list-style:none}
+.nums b{font:58px/1 Bagel,system-ui,sans-serif;display:block;color:var(--cherry);margin-bottom:6px}
+details{border-top:2px solid var(--blush);padding:14px 0;max-width:46em}
+summary{cursor:pointer;font-weight:600;font-size:20px}
+summary:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--cherry);outline-offset:3px}
+details p{margin:8px 0 4px}
+footer{background:var(--blush);margin-top:72px;padding:36px 0 46px}
+footer p{margin:0 0 8px}
+@media(max-width:860px){.try{grid-template-columns:minmax(0,1fr);gap:24px}.try>div{order:-1}.find,.nums{columns:1;grid-template-columns:minmax(0,1fr)}.in{padding:0 18px}.say{flex-direction:column;gap:14px;min-height:190px}.chat{align-self:flex-end;max-width:100%}nav{margin-bottom:36px}.lead{font-size:20px}section{padding-top:48px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<nav><!--GHOST--><b>gotghosted</b><a href="demo.html">Example report</a><a href="https://github.com/aijacob/gotghosted">GitHub</a></nav>
+<h1>Your website just got ghosted</h1>
+<p class="lead">Your site depends on services you don’t run: fonts, payments, a CDN, analytics, chat. gotghosted cuts them off one at a time, in a real browser, and shows you what your visitors would see.</p>
+<div class="cmd"><code id="cmd">npx gotghosted yoursite.com</code><button type="button" id="copy">Copy</button></div>
+</div></header>
+<main class="in">
+<section>
+<h2>Go on, cut something off</h2>
+<p>This is a real result from the shop that comes with gotghosted. Switch a service off and see what is left of the page.</p>
+<div class="try">
+<fieldset class="pick"><legend>Services this shop depends on</legend><!--PICK--></fieldset>
+<div><div class="win" id="win"></div><div class="say" aria-live="polite"><p id="why"></p><div class="chat" id="chat" hidden><span id="ask"></span><small id="state"></small></div></div></div>
+</div>
+</section>
+<!--STUDY-->
+<section>
+<h2>A service that hangs is worse than one that is down</h2>
+<p>When a file fails to load, the browser skips it and carries on. When the service takes the request and then says nothing, the browser waits, and your visitor waits with it. We cut off the font service of a well-known site and left Chrome alone with it: the page stayed blank for 30 seconds.</p>
+<p>gotghosted tries both, because a page can shrug off one and fall over at the other.</p>
+</section>
+<section>
+<h2>What it finds</h2>
+<ul class="find">
+<li><b>Pages that go blank</b>One font stylesheet or script in the wrong place holds back the whole page.</li>
+<li><b>Buttons that do nothing</b>They are on screen and look right. gotghosted knows which ones are no longer wired up and crosses them out.</li>
+<li><b>Scripts stuck in line</b>A small analytics tag that hangs can keep your menu from ever starting.</li>
+<li><b>Outages that travel together</b>Services behind the same company fail together, so they are cut off together too.</li>
+</ul>
+<p>Every finding comes with the change that fixes it, worked out from how your page loads that service. <a href="demo.html">Open the full example report</a>.</p>
+</section>
+<section>
+<h2>Questions</h2>
+<!--FAQ-->
+</section>
+</main>
+<footer><div class="in"><p>gotghosted is free and open source under the MIT licence. No account, no upload, no dependencies.</p><p>Made by <a href="https://athuliyjujacob.com">Athul Iyju Jacob</a> at <a href="https://oldport.ae">Old Port</a>. <a href="https://github.com/aijacob/gotghosted">Star it on GitHub</a> if it saved you a bad day.</p></div></footer>
+<script>
+const shop=/*SHOP*/;
+const $=(id)=>document.getElementById(id);
+const ghost=$('win').ownerDocument.querySelector('nav .ghost').outerHTML;
+function show(i){const s=shop[i];$('win').innerHTML=s&&s.blank?'<div class="none"><div>'+ghost+(s.verdict==='slow'?'Blank for the first 4 seconds':'Nothing here')+'</div></div>':'<img alt="The shop'+(s?' without '+s.name:' on a normal day')+'" src="assets/shop/'+(s?s.id:'normal')+'.jpg">'+(s&&s.marks?'<svg viewBox="0 0 1280 800" aria-hidden="true">'+s.marks.map(([x,y,w,h])=>'<rect x="'+(x-5)+'" y="'+(y-5)+'" width="'+(w+10)+'" height="'+(h+10)+'" rx="9"/><path d="M'+(x-5)+' '+(y+h+5)+'L'+(x+w+5)+' '+(y-5)+'"/>').join('')+'</svg>':'');
+$('why').textContent=s?s.why:'Everything is up. This is what visitors normally see.';$('chat').hidden=!s;if(s){$('ask').textContent='Hey '+s.name+', can I get '+s.file+'?';$('state').textContent='Delivered'}}
+const boxes=[...document.querySelectorAll('.pick input')];
+boxes.forEach((b,i)=>b.addEventListener('change',()=>{boxes.forEach((o)=>{if(o!==b)o.checked=false});show(b.checked?i:-1)}));
+show(-1);
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('cmd'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected'}setTimeout(()=>{$('copy').textContent='Copy'},1600)});
+</script>
+</body>
+</html>
