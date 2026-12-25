@@ -1,0 +1,47 @@
+name: gotghosted outage test
+description: See what your website looks like when a service it depends on goes down, and stop a release that would go blank.
+author: Athul Iyju Jacob
+branding:
+  icon: cloud-off
+  color: red
+inputs:
+  url:
+    description: The address to test. A preview deployment, a staging site, or http://localhost with a port you started earlier in the job
+    required: true
+  fail-on:
+    description: "Fail at this level or worse: scratched, slow, broken, blank or never"
+    default: blank
+  how:
+    description: "Kinds of outage, comma separated: silence, refuse, error"
+    default: silence,refuse
+  only:
+    description: Test only these services or hosts, one per line
+    default: ""
+  skip:
+    description: Leave these services or hosts alone, one per line
+    default: ""
+  phone:
+    description: Use a phone-sized screen
+    default: "false"
+  report:
+    description: Where to write the HTML report. Upload it with actions/upload-artifact to keep it
+    default: gotghosted-report.html
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GHOST_URL: ${{ inputs.url }}
+        GHOST_FAIL: ${{ inputs.fail-on }}
+        GHOST_HOW: ${{ inputs.how }}
+        GHOST_ONLY: ${{ inputs.only }}
+        GHOST_SKIP: ${{ inputs.skip }}
+        GHOST_PHONE: ${{ inputs.phone }}
+        GHOST_REPORT: ${{ inputs.report }}
+        GOTGHOSTED_SUMMARY: "1"
+      run: |
+        args=("--fail-on=$GHOST_FAIL" "--how=$GHOST_HOW" "--out=$GHOST_REPORT")
+        while IFS= read -r line; do if [ -n "$line" ]; then args+=("--only=$line"); fi; done <<< "$GHOST_ONLY"
+        while IFS= read -r line; do if [ -n "$line" ]; then args+=("--skip=$line"); fi; done <<< "$GHOST_SKIP"
+        if [ "$GHOST_PHONE" = "true" ]; then args+=(--phone); fi
+        node "$GITHUB_ACTION_PATH/cli/gotghosted.js" "${args[@]}" -- "$GHOST_URL"

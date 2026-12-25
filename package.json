@@ -1,0 +1,26 @@
+{
+  "name": "gotghosted",
+  "version": "1.0.0",
+  "description": "See what your website looks like when a service it depends on goes down. Cuts off Cloudflare, Google Fonts, Stripe and every other third party one at a time, in a real browser, and shows the damage.",
+  "keywords": [
+    "gotghosted", "third-party", "outage", "single-point-of-failure", "spof", "resilience", "chaos-engineering", "chaos-testing", "frontend",
+    "web-performance", "reliability", "website-monitoring", "uptime", "cdn", "cloudflare", "google-fonts", "render-blocking", "headless-chrome",
+    "testing", "cli", "developer-tools", "github-action", "ci", "zero-dependencies", "agent-skill"
+  ],
+  "homepage": "https://aijacob.github.io/gotghosted/",
+  "bugs": "https://github.com/aijacob/gotghosted/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/aijacob/gotghosted.git" },
+  "license": "MIT",
+  "author": "Athul Iyju Jacob <aijacob@oldport.ae> (https://athuliyjujacob.com)",
+  "type": "module",
+  "exports": { ".": "./src/index.js", "./package.json": "./package.json" },
+  "bin": { "gotghosted": "cli/gotghosted.js" },
+  "files": ["cli", "src", "demo", "README.md", "LICENSE", "CHANGELOG.md", "THIRD_PARTY.md"],
+  "scripts": {
+    "test": "node --test --test-concurrency=1",
+    "test:quick": "node --test test/judge.test.js",
+    "demo": "node cli/gotghosted.js --demo",
+    "artwork": "node scripts/artwork.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

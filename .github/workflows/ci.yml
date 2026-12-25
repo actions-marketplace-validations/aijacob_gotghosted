@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test test/judge.test.js
+      - name: The shop and the attacks, in a real browser
+        if: matrix.node == 22
+        run: npm test
+  action:
+    name: The Action on the demo page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start a page that cannot live without a font
+        run: node test/serve-page.js &
+      - name: It must fail
+        id: blank
+        continue-on-error: true
+        uses: ./
+        with:
+          url: http://localhost:4173
+          how: silence
+      - run: test "${{ steps.blank.outcome }}" = failure
