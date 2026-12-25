@@ -172,7 +172,7 @@ ${single.length ? `<p class="style"><b>Attachment style: ${report.attachment}</b
 <main class="in">
 ${bad.map((s) => `<section class="svc" data-svc><div class="head"><h2>${t(s.name, 60)}</h2>${head(s)}${about(s)}</div>${service(report, s, true)}</section>`).join('\n')}
 ${small.length ? `<section class="rest"><h2>Left a scratch</h2><p>Something small goes missing, but the page still works.</p>${small.map((s) => `<details data-svc><summary><b>${t(s.name, 60)}</b>${about(s)}</summary>${service(report, s, false)}</details>`).join('')}</section>` : ''}
-${fine.length ? `<section class="rest"><h2>Never missed</h2><p>We cut these off and nothing visible changed.</p><ul class="ok">${fine.map((s) => `<li><b>${t(s.name, 60)}</b><small>${t(s.hosts.slice(0, 2).join(', '), 120)}</small></li>`).join('')}</ul></section>` : ''}
+${fine.length ? `<section class="rest"><h2>Never missed</h2><p>We cut these off and nothing visible changed.</p><ul class="ok">${fine.map((s) => `<li><b>${t(s.name, 60)}</b><small>${t(s.hosts.slice(0, 2).join(', '), 120)}${s.results.some((r) => r.stuck) ? '<br>While it hangs, the page never fires DOMContentLoaded.' : ''}</small></li>`).join('')}</ul></section>` : ''}
 </main>
 <footer><div class="in">
 ${[hosting(report), ...limits(report)].filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('')}

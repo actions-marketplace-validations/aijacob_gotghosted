@@ -16,7 +16,8 @@ export const HOW = {
 const secs = (ms) => `${(ms / 1000).toFixed(ms < 9950 ? 1 : 0)} s`;
 const pct = (x) => `${Math.round(x * 100)}%`;
 const list = (items, max = 3) => {
-  const some = items.slice(0, max).map((s) => `“${s.length > 42 ? `${s.slice(0, 41)}…` : s}”`);
+  const telling = items.filter((x) => /\p{L}{2}/u.test(x));
+  const some = (telling.length ? telling : items).slice(0, max).map((s) => `“${s.length > 42 ? `${s.slice(0, 41)}…` : s}”`);
   const more = items.length - some.length;
   return some.join(', ') + (more > 0 ? ` and ${more} more` : '');
 };
@@ -103,7 +104,7 @@ export function judge(n, r, hosts) {
   else if (textLoss >= 0.02 && goneTexts.length && n.chars - l.chars > 15) say('scratched', `Some text is missing: ${list(goneTexts)}.`);
   if (unstyled) say('broken', `The page loses its styling and looks ${pct(differs)} different.`);
   if (dead.length) say(dead.length >= 3 || dead.length >= n.buttons.length * 0.25 ? 'broken' : 'scratched', `${dead.length === 1 ? 'A button is' : `${dead.length} buttons are`} on screen but ${dead.length === 1 ? 'does' : 'do'} nothing: ${list(dead)}.`);
-  if (gone.length) say(gone.length >= 3 && gone.length >= n.buttons.length * 0.25 ? 'broken' : 'scratched', `${gone.length === 1 ? 'A button never appears' : `${gone.length} buttons never appear`}: ${list(gone)}.`);
+  if (gone.length) say(gone.length >= 3 && gone.length >= n.buttons.length * 0.5 ? 'broken' : 'scratched', `${gone.length === 1 ? 'A button never appears' : `${gone.length} buttons never appear`}: ${list(gone)}.`);
 
   const paintLate = l.firstPaint - n.firstPaint;
   const seen = seenAt(r.frames, n.full);
@@ -111,7 +112,6 @@ export function judge(n, r, hosts) {
   if (paintLate >= 2000) say('slow', `The page stays blank for ${secs(l.firstPaint)} before anything appears. Normally that takes ${secs(n.firstPaint)}.`);
   else if (seenLate >= 2000) say('slow', `The first screen is mostly empty for about ${secs(seen)}. Normally it fills in by ${secs(n.seen)}.`);
 
-  if (n.ready && l.domReady === null) say('scratched', 'The page never finishes starting. Code that waits for DOMContentLoaded, such as jQuery’s ready(), does not run.');
   const frames = n.frames.filter((f) => cut.has(hostOf(f.src)) && f.area > 5000);
   if (frames.length) say('scratched', `${frames.length === 1 ? 'An embedded frame stays' : `${frames.length} embedded frames stay`} empty (${[...new Set(frames.map((f) => hostOf(f.src)))].slice(0, 2).join(', ')}).`);
   const loadedFonts = new Set(l.fonts.filter((f) => f.status === 'loaded').map((f) => f.family));
@@ -121,7 +121,10 @@ export function judge(n, r, hosts) {
   if (lostImages > 0 && lostImages >= n.images * 0.1 && r.requests?.some((q) => q.type === 'Image' && cut.has(q.host))) say('scratched', `${lostImages} image${lostImages === 1 ? ' does' : 's do'} not load.`);
   const onlyLooks = why.length === 0;
   if (differs >= 0.03 && !unstyled) say('scratched', `The first screen looks ${pct(differs)} different.`);
-  return done({ onlyLooks, paint: l.firstPaint, differs, textLoss, buttons: dead.length + gone.length, marks });
+  // Worth saying next to real damage. On its own nobody would see it, so it does not count against the page.
+  const stuck = n.ready && l.domReady === null;
+  if (stuck && why.length) say('scratched', 'The page never finishes starting. Code that waits for DOMContentLoaded, such as jQuery’s ready(), does not run.');
+  return done({ stuck, onlyLooks, paint: l.firstPaint, differs, textLoss, buttons: dead.length + gone.length, marks });
 }
 
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

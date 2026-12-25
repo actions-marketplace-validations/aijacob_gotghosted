@@ -67,7 +67,7 @@ export function json(report) {
     normal: { firstPaint: report.normal.firstPaint, characters: report.normal.chars, buttons: report.normal.buttons },
     services: report.services.map((s) => ({
       name: s.name, about: s.about, verdict: s.verdict, hosts: s.hosts, ...(s.provider ? { provider: s.provider, includes: s.includes } : {}), own: !!s.own,
-      results: s.results.map((r) => ({ how: r.how, verdict: r.verdict, why: r.why, firstPaint: r.paint ?? null, ...(r.wobbly ? { firstTry: r.wobbly } : {}) })),
+      results: s.results.map((r) => ({ how: r.how, verdict: r.verdict, why: r.why, firstPaint: r.paint ?? null, neverReady: !!r.stuck, ...(r.wobbly ? { firstTry: r.wobbly } : {}) })),
       fixes: s.fixes,
     })),
     untested: report.untested,

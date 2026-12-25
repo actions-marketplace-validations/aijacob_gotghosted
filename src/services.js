@@ -64,6 +64,7 @@ Snapchat|ads|sc-static.net snapchat.com
 Reddit|ads|redditstatic.com reddit.com
 Microsoft Clarity|analytics|clarity.ms
 Microsoft Ads|ads|bat.bing.com bat.bing.net
+ByteDance|cloud|volces.com
 Hotjar|analytics|hotjar.com hotjar.io
 Segment|analytics|segment.com segment.io
 Mixpanel|analytics|mixpanel.com mxpnl.com
@@ -101,7 +102,7 @@ Cookiebot|cookie banner|cookiebot.com cookiebot.eu
 Usercentrics|cookie banner|usercentrics.eu usercentrics.com
 Didomi|cookie banner|privacy-center.org didomi.io
 Osano|cookie banner|osano.com
-CookieYes|cookie banner|cookieyes.com
+CookieYes|cookie banner|cookieyes.com cdn-cookieyes.com
 iubenda|cookie banner|iubenda.com
 TrustArc|cookie banner|trustarc.com truste.com
 Sourcepoint|cookie banner|privacy-mgmt.com sp-prod.net

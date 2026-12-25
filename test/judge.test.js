@@ -28,6 +28,15 @@ test('dead buttons break a page', () => {
 });
 test('half the text gone breaks a page', () => assert.equal(judge(n, visit({}, { chars: 200, near: 100, texts: words.slice(0, 10) }), []).verdict, 'broken'));
 test('a missing line is a scratch', () => assert.equal(judge(n, visit({}, { chars: 580, texts: words.slice(1) }), []).verdict, 'scratched'));
+test('a missing cookie banner is a scratch, not a break', () => {
+  const many = normal([1, 2].map(() => visit({ buttons: [...'abcdefg'].map((x) => [`Button ${x}`, 1]).concat([['Accept', 1], ['Reject', 1], ['Settings', 1]]) })));
+  assert.equal(judge(many, visit({ buttons: [...'abcdefg'].map((x) => [`Button ${x}`, 1]) }), []).verdict, 'scratched');
+});
+test('an unfinished start with nothing to see is fine, but noted', () => {
+  const r = judge(n, visit({}, { domReady: null }), []);
+  assert.equal(r.verdict, 'fine');
+  assert.equal(r.stuck, true);
+});
 test('text that differs between normal visits is not counted', () => {
   const noisy = normal([visit({}, { texts: [...words, 'Ad one is here'] }), visit({}, { texts: [...words, 'Ad two is here'] })]);
   assert.ok(!noisy.texts.includes('Ad one is here'));

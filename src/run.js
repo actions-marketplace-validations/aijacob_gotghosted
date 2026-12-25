@@ -113,9 +113,9 @@ export async function gotghosted(o) {
     const runs = [];
     for (const kind of how) for (const s of targets) runs.push({ s, kind });
     let done = 0;
-    const look = async ({ s, kind }) => {
+    const look = async ({ s, kind }, patient) => {
       const cut = new Set(s.hosts);
-      const r = await visit(browser, { ...base, how: kind, cut }).catch((error) => {
+      const r = await visit(browser, { ...base, how: kind, cut, stay: patient ? 5500 : 0 }).catch((error) => {
         if (browser.gone) throw new UserError('The browser closed in the middle of the test. Try again with --parallel 1.');
         return { failed: error.message, requests: [], frames: [], buttons: [], look: null };
       });
@@ -123,9 +123,9 @@ export async function gotghosted(o) {
     };
     const results = await pool(runs.map((run) => async () => {
       let one = await look(run);
-      // Bad news gets a second look. If the two disagree, the milder one counts.
-      if (one.verdict === 'unknown' || rank(one.verdict) >= rank('slow') || (one.onlyLooks && one.verdict !== 'fine')) {
-        const two = await look(run);
+      // Bad news gets a second, longer look. If the two disagree, the milder one counts.
+      if (one.verdict !== 'fine' && (run.kind !== 'silence' || one.onlyLooks || rank(one.verdict) !== rank('scratched'))) {
+        const two = await look(run, true);
         if (one.verdict === 'unknown') one = two;
         else if (two.verdict !== 'unknown' && rank(two.verdict) < rank(one.verdict)) one = { ...two, wobbly: one.verdict };
       }
