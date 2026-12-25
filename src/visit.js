@@ -227,7 +227,8 @@ export async function visit(browser, { url, how = null, cut = new Set(), watch =
 
     const marks = [1000, 2000, 3000, 5000, 8000, 12000, 16000].filter((m) => m < watch - 400);
     const least = how === 'silence' ? Math.min(watch, 5500) : Math.max(1800, stay);
-    const most = how ? watch : Math.max(watch, 15000);
+    // A page that is still fetching gets more time, unless we are timing a silent service.
+    const most = how === 'silence' ? watch : Math.max(watch, 15000);
     for (;;) {
       const t = Date.now() - start;
       if (marks.length && t >= marks[0]) { await frame(marks.shift()); continue; }
@@ -239,8 +240,8 @@ export async function visit(browser, { url, how = null, cut = new Set(), watch =
         if (how !== 'silence' || !last || last.ink === null || last.ink > 0.01) break;
         if (last.blank && await painted()) break;
       }
-      // Some pages never go quiet. Once loaded, a few more seconds is plenty.
-      if (loaded && t > Math.max(least, 6000) && how !== 'silence') break;
+      // Some pages keep a request open for ever. Once loaded, what counts is that nothing new happens.
+      if (loaded && t > Math.max(least, 4000) && Date.now() - busyAt > 2000 && how !== 'silence') break;
       await sleep(60);
     }
     result.took = Date.now() - start;

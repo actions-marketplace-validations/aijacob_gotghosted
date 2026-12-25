@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Start a page that cannot live without a font
-        run: node test/serve-page.js &
+        run: node fixtures/serve-page.js &
       - name: It must fail
         id: blank
         continue-on-error: true

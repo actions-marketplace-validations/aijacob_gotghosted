@@ -15,7 +15,7 @@ import { parseUrl } from '../src/run.js';
 import { startProxy, isPrivateAddress } from '../src/proxy.js';
 import { readPng, blocks, ink } from '../src/image.js';
 import { startDemo } from '../demo/server.js';
-import { hostile } from './hostile.js';
+import { hostile } from '../fixtures/hostile.js';
 
 const CLI = fileURLToPath(new URL('../cli/gotghosted.js', import.meta.url));
 const CONTROL = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069]/; // eslint-disable-line no-control-regex

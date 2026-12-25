@@ -1,0 +1,9 @@
+{
+  "title": "18 of 59 popular project sites go blank",
+  "how": "On 26 December 2026 we ran gotghosted on the websites of the 60 most-starred GitHub projects that have one. One showed a robot check, which left 59.",
+  "numbers": [
+    ["18 of 59", "go completely blank when one service they load from hangs."],
+    ["1 of 59", "goes blank when that service fails at once instead."],
+    ["12 of 16", "that use Google Fonts go blank when it hangs."]
+  ]
+}

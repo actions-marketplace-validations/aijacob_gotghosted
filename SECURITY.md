@@ -1,6 +1,6 @@
 # Security
 
-gotghosted opens websites it does not trust and writes reports that people pass on. A page that uses it to reach something, run something or mislead a reader is a security problem.
+gotghosted opens websites it does not trust and writes reports that people pass on. A page that uses it to reach your machine, or to run something in a report, is a security problem.
 
 Please report it to aijacob@oldport.ae instead of opening an issue, with the page or the steps that show it. You will get an answer within a few days.
 
@@ -11,12 +11,12 @@ Please report it to aijacob@oldport.ae instead of opening an issue, with the pag
 | The attacker | What must happen |
 | --- | --- |
 | Page text, titles and file names full of HTML, scripts, links and terminal commands | They stay plain text in the HTML, Markdown, JSON, terminal and picture reports. The HTML report has a content security policy that allows only its own script and no network |
-| A public page that reaches for `127.0.0.1`, `localhost`, `0.0.0.0`, IPv6 forms, decimal and hexadecimal forms, cloud metadata, by fetch, image, frame, worker, web socket or beacon | Nothing arrives |
+| A public page that reaches for `127.0.0.1`, `localhost`, `0.0.0.0`, IPv6 forms, decimal and hexadecimal forms, cloud metadata, from scripts, images, frames, workers and web sockets | Nothing arrives |
 | A public page that redirects the whole visit to this computer | Refused |
 | A name that first points to a public address and then to a private one | Checked and connected with the same answer, so the switch gains nothing |
 | A page that replaces the browser functions used for measuring, or hides `document.body` behind an element of that name | The numbers do not change, because measuring happens where page scripts cannot reach |
-| Endless loops, endless reloads, 60,000 elements, a 5 MB title | An answer within limits |
-| Alerts, popups, leave-this-page traps, downloads | Dismissed, closed, refused |
+| Endless loops and reloads, 60,000 elements, a 5 MB title | An answer within limits |
+| Alerts, popups, leave-this-page traps and downloads | Turned down without asking |
 | Redirects to `file:` and `chrome:` addresses | Refused |
 | Addresses that look like command line options | Never passed to the browser or a shell |
 | Page text that poses as a GitHub Actions command, such as `::error::` | Taken apart before it reaches the build log |

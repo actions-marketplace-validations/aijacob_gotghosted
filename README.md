@@ -25,7 +25,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/aijacob/gotghosted/main/docs/assets/race.gif" width="820" alt="Two copies of the same shop. On a normal day it loads in 0.1 seconds. When the font service hangs, the page is still blank after 8 seconds."></p>
 
-STUDY_LINE
+**18 of 59.** That is how many websites of the most-starred GitHub projects go completely blank when one service they load from hangs. When the same service fails at once, it is 1 of 59. Of the 16 that use Google Fonts, 12 go blank. [How we counted](docs/field.md).
 
 ## Quick start
 
@@ -51,7 +51,8 @@ down, 3 leave a scratch and 1 makes no difference.
  BLANK       Typehouse Fonts  fonts.typehouse.test
              Never answers: Nothing is drawn. The page was still blank after 8.0 s, when
              we stopped watching.
-             Fails at once: Text falls back to another font instead of Bricolage.
+             Fails at once: Text falls back to another font instead of Bricolage. The
+             first screen looks 49% different.
              Fix: The browser draws nothing until this font stylesheet arrives. Host the
              font files yourself, or load the stylesheet without blocking.
 
