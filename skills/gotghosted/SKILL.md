@@ -5,7 +5,7 @@ description: Test what a website looks like when a service it depends on goes do
 
 # gotghosted
 
-Runs `npx gotghosted <address>`. It opens the page in a real browser, finds every outside service it uses, cuts them off one at a time, and reports what a visitor would see: blank, broken, slow, scratched or fine.
+Runs `npx github:aijacob/gotghosted <address>`. It opens the page in a real browser, finds every outside service it uses, cuts them off one at a time, and reports what a visitor would see: blank, broken, slow, scratched or fine.
 
 Needs Node 20 or newer and an installed Chrome, Edge, Brave or Chromium.
 
@@ -14,7 +14,7 @@ Needs Node 20 or newer and an installed Chrome, Edge, Brave or Chromium.
 1. Get the address. Localhost and preview deployments work, so prefer the version being worked on.
 2. Run it with JSON for yourself and a report for the person:
    ```bash
-   npx gotghosted <address> --json --out gotghosted.html
+   npx github:aijacob/gotghosted <address> --json --out gotghosted.html
    ```
    It takes about 5 to 15 seconds per service. Give the command enough time.
 3. Read `services`, worst first. `verdict` is the worst result. `results` has one entry per kind of outage: `silence` (never answers) and `refuse` (fails at once).

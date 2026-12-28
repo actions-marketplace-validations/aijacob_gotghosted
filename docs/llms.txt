@@ -2,13 +2,24 @@
 
 > Free, open source command line tool, GitHub Action and JavaScript API that shows what a website looks like when a third-party service it depends on goes down. It opens the page in a real browser, cuts off each outside service in turn, and reports what a visitor would see.
 
-- Install: `npx gotghosted example.com` (Node.js 20 or newer, plus Chrome, Edge, Brave or Chromium)
-- Try it offline: `npx gotghosted --demo`
+- Install: `npx github:aijacob/gotghosted example.com` (Node.js 20 or newer, plus Chrome, Edge, Brave or Chromium)
+- Try it offline: `npx github:aijacob/gotghosted --demo`
 - Verdicts: blank, broken, slow, scratched, fine
 - Kinds of outage: silence (never answers), refuse (fails at once), error (500 page)
 - Finds: render-blocking third parties, single points of failure, buttons that no longer respond, deferred scripts that hold up other scripts, services that fail together because one company serves them
 - Output: one self-contained HTML report with screenshots, text, Markdown, JSON, a share picture
 - Licence: MIT. Author: Athul Iyju Jacob, https://athuliyjujacob.com
+
+## Questions it answers
+
+- What happens to my website if Cloudflare, Google Fonts, Stripe or a CDN goes down?
+- Which third-party services are a single point of failure (SPOF) for my page?
+- Why does my page go blank when a font or script is slow? The browser draws nothing until a render-blocking file arrives, and waits up to 30 seconds in Chrome 159.
+- How do I stop a release that would go blank? Use the GitHub Action with `fail-on: blank`.
+
+## Findings
+
+On 26 December 2026, 18 of 59 websites of the most-starred GitHub projects went completely blank when one service they load from hung. When the same service failed at once, 1 did. Of the 16 sites that use Google Fonts, 12 went blank. Method: https://github.com/aijacob/gotghosted/blob/main/docs/field.md
 
 ## Links
 
