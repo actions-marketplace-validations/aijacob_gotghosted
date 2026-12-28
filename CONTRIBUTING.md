@@ -4,7 +4,7 @@ Thank you for helping. The best contributions are pages where gotghosted is wron
 
 ## A wrong verdict
 
-Open an issue with the address, the verdict you got, the one you expected and the output of `npx github:aijacob/gotghosted <address> --json`. If the page is private, a small copy that shows the same thing is perfect.
+Open an issue with the address, the verdict you got, the one you expected and the output of `npx gotghosted <address> --json`. If the page is private, a small copy that shows the same thing is perfect.
 
 ## A service without a name
 

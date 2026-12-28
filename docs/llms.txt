@@ -2,8 +2,8 @@
 
 > Free, open source command line tool, GitHub Action and JavaScript API that shows what a website looks like when a third-party service it depends on goes down. It opens the page in a real browser, cuts off each outside service in turn, and reports what a visitor would see.
 
-- Install: `npx github:aijacob/gotghosted example.com` (Node.js 20 or newer, plus Chrome, Edge, Brave or Chromium)
-- Try it offline: `npx github:aijacob/gotghosted --demo`
+- Install: `npx gotghosted example.com` (Node.js 20 or newer, plus Chrome, Edge, Brave or Chromium)
+- Try it offline: `npx gotghosted --demo`
 - Verdicts: blank, broken, slow, scratched, fine
 - Kinds of outage: silence (never answers), refuse (fails at once), error (500 page)
 - Finds: render-blocking third parties, single points of failure, buttons that no longer respond, deferred scripts that hold up other scripts, services that fail together because one company serves them

@@ -42,7 +42,7 @@ const faq = [
 const study = existsSync(new URL('./study.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('./study.json', import.meta.url))) : null;
 const script = (x) => JSON.stringify(x).replace(/</g, '\\u003c');
 // Until the package is on npm this runs straight from GitHub.
-const RUN = 'npx github:aijacob/gotghosted';
+const RUN = 'npx gotghosted';
 const fill = { '/*RUN*/': RUN, '/*FACES*/': FACES(), '<!--GHOST-->': GHOST(), '/*SHOP*/': script(shopData),
   '<!--PICK-->': shopData.map((s) => `<label><input type="checkbox" aria-label="Cut off ${esc(s.name)}">${esc(s.name)}<small>${esc(s.about)}</small></label>`).join(''),
   '<!--FAQ-->': faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n'),
