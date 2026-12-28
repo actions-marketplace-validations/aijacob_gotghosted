@@ -1,6 +1,6 @@
 ---
 name: gotghosted
-description: Test what a website looks like when a service it depends on goes down (Cloudflare, Google Fonts, Stripe, a CDN, analytics, chat widgets). Use when someone asks whether their site would survive an outage, what happens if a CDN or third-party script fails or hangs, why a page goes blank, which third parties are a single point of failure, or to check a page before launch for render-blocking third parties. Runs a real browser and cuts off each service in turn.
+description: Test what a website looks like when a service it depends on goes down, such as a CDN, Google Fonts or Stripe. Use when someone asks if their site survives an outage, why it goes blank, or which third parties are a single point of failure.
 ---
 
 # gotghosted
