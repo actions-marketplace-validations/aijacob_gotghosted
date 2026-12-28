@@ -16,4 +16,4 @@ body:
     validations: { required: true }
   - type: textarea
     id: json
-    attributes: { label: Output of npx github:aijacob/gotghosted <address> --json, render: json }
+    attributes: { label: Output of npx gotghosted <address> --json, render: json }

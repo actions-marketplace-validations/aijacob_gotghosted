@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/aijacob/gotghosted/actions/workflows/ci.yml"><img src="https://github.com/aijacob/gotghosted/actions/workflows/ci.yml/badge.svg?branch=main" alt="Test status"></a>
+  <a href="https://www.npmjs.com/package/gotghosted"><img src="https://img.shields.io/npm/v/gotghosted?color=d81e4a" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-d81e4a" alt="MIT licence"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/dependencies-0-d81e4a" alt="No dependencies"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/node-20%2B-d81e4a" alt="Node.js 20 or newer"></a>
@@ -40,19 +41,19 @@
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 20 or newer, git, and Chrome, Edge, Brave or Chromium.
+You need [Node.js](https://nodejs.org) 20 or newer and Chrome, Edge, Brave or Chromium.
 
 ```bash
-npx github:aijacob/gotghosted yoursite.com
+npx gotghosted yoursite.com
 ```
 
 It prints the verdicts and writes a report you can open, slide through and send to someone. `localhost:3000` works too. To see it without a site of your own:
 
 ```bash
-npx github:aijacob/gotghosted --demo
+npx gotghosted --demo
 ```
 
-That runs a small shop on your own machine, with seven invented services and no internet needed:
+That runs a small shop on your own machine, with seven invented services and no internet needed. The start of what it prints, with the suggested code left out:
 
 ```text
 shop.oldport.test goes blank without Typehouse Fonts.
@@ -69,7 +70,9 @@ down, 3 leave a scratch and 1 makes no difference.
 
  BROKEN      Libhub  cdn.libhub.test
              Either way: 6 buttons are on screen but do nothing: “Basket (0)”, “Find
-             your size”, “Add Harbour duffel to basket” and 3 more.
+             your size”, “Add Harbour duffel to basket” and 3 more. The page never
+             finishes starting. Code that waits for DOMContentLoaded, such as jQuery’s
+             ready(), does not run.
              Fix: Your buttons depend on this script, so async or defer will not save
              them. Copy it to your own site: then it only fails when you do.
 ```
@@ -118,7 +121,7 @@ So gotghosted tries both, and they often disagree:
 Stop a release that would go blank:
 
 ```yaml
-- uses: aijacob/gotghosted@main
+- uses: aijacob/gotghosted@v1.0.0
   with:
     url: http://localhost:3000   # or a preview address
     fail-on: blank               # scratched, slow, broken, blank or never
@@ -150,7 +153,7 @@ Two more that go well with it. [whatbreaks](https://github.com/testamx/whatbreak
 | `--md <file>`, `--json` | Markdown for a pull request, JSON for other programs |
 | `--fail-on <level>` | Exit with 1 at this level or worse |
 
-`--help` lists the rest. There is a JavaScript API as well, after `npm install github:aijacob/gotghosted`:
+`--help` lists the rest. There is a JavaScript API as well, after `npm install gotghosted`:
 
 ```js
 import { gotghosted, html } from 'gotghosted';
@@ -190,7 +193,7 @@ If the stylesheet sits in the head of your page, which is how most people add it
 
 ### How do I find a single point of failure (SPOF) on my website?
 
-Run `npx github:aijacob/gotghosted yoursite.com`. Every service marked blank or broken is a single point of failure: when that one company has a bad day, so do you.
+Run `npx gotghosted yoursite.com`. Every service marked blank or broken is a single point of failure: when that one company has a bad day, so do you.
 
 ### Does it work with WordPress, Shopify, Webflow or Next.js?
 
@@ -214,7 +217,7 @@ It only visits the page the way a visitor would, but please be polite and stick 
 
 ### Does it work on Windows and macOS?
 
-It is written for all three. The first release was built and tested on Linux, and the Windows tests run on GitHub.
+Yes, and on Linux. The full test suite passes on all three.
 
 ## Contributing
 
