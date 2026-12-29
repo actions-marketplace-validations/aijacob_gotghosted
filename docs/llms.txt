@@ -8,7 +8,7 @@
 - Kinds of outage: silence (never answers), refuse (fails at once), error (500 page)
 - Finds: render-blocking third parties, single points of failure, buttons that no longer respond, deferred scripts that hold up other scripts, services that fail together because one company serves them
 - Output: one self-contained HTML report with screenshots, text, Markdown, JSON, a share picture
-- Licence: MIT. Author: Athul Iyju Jacob, https://athuliyjujacob.com
+- Licence: Apache 2.0. Author: Athul Iyju Jacob, https://athuliyjujacob.com
 
 ## Questions it answers
 
