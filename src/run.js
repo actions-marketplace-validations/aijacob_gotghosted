@@ -21,7 +21,8 @@ export function parseUrl(input) {
   let url;
   try { url = new URL(text); } catch { throw new UserError(`That is not a web address: ${input}`); }
   if (!/^https?:$/.test(url.protocol)) throw new UserError(`Only http and https addresses can be tested, not ${url.protocol}`);
-  if (!url.hostname) throw new UserError(`That is not a web address: ${input}`);
+  // An empty part, as in ./page.html or example..com, can never resolve. Say so before opening a browser.
+  if (!url.hostname || /^\.|\.\./.test(url.hostname)) throw new UserError(`That is not a web address: ${input}`);
   if (url.username || url.password) throw new UserError('Leave the user name and password out of the address. They would end up in the report.');
   return url;
 }

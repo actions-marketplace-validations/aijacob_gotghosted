@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An address with an empty part, such as `./page.html` or `example..com`, is refused at once. It used to take about 25 seconds.
 - The licence is now Apache 2.0 instead of MIT, with a NOTICE file that credits Athul Iyju Jacob. Versions already released stay under MIT.
 
 ## 1.0.0

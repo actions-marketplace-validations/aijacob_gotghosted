@@ -191,6 +191,8 @@ test('a page that sends itself elsewhere is tested where it lands, and the repor
 test('only web addresses are accepted', () => {
   for (const bad of ['file:///etc/passwd', 'javascript:alert(1)', 'data:text/html,x', 'chrome://settings', 'ftp://x.com', 'view-source:https://x.com', 'https://user:pass@x.com', '', ' ', 'http://', 'https://[::1', 'about:blank', 'blob:https://x.com/1'])
     assert.throws(() => parseUrl(bad), Error, bad);
+  for (const bad of ['./page.html', '../site', 'example..com', '.com']) assert.throws(() => parseUrl(bad), /not a web address/, bad);
+  assert.equal(parseUrl('example.com.').href, 'https://example.com./');
   assert.equal(parseUrl('localhost:3000').href, 'http://localhost:3000/');
   assert.equal(parseUrl('example.com/a b').href, 'https://example.com/a%20b');
   assert.equal(parseUrl('example.com:8443').href, 'https://example.com:8443/');
